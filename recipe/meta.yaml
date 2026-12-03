@@ -9,6 +9,9 @@ package:
 source:
   git_url: https://github.com/prody/{{ name }}.git
   git_tag: v2.6.1
+  patches:
+    # setup.py sets CC=clang, CXX=clang++ on macOS: keep conda's compilers
+    - setup_macos_compilers.patch
 
 
 build:
