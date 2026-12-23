@@ -20,8 +20,6 @@ fi
 # Gather Python include & library paths
 PYTHON_INCLUDE="$(${PYTHON} -c 'from distutils.sysconfig import get_python_inc; print(get_python_inc())')"
 PYTHON_LIBDIR="$(${PYTHON} -c 'import sysconfig; print(sysconfig.get_config_var("LIBDIR"))')"
-PYTHON_LIB="$(${PYTHON} -c 'import sysconfig; print(sysconfig.get_config_var("LDLIBRARY"))')"
-PYTHON_LIB_NAME="$(basename "${PYTHON_LIB}" | sed -E 's/^lib(.*)\.(so|dylib|a)$/\1/')"
 
 # Compile the C++ wrapper using the conda-provided compiler
 "${CXX}" -O3 -g -fPIC -c hpbmodule.cpp -o hpbmodule.o -I"${PYTHON_INCLUDE}"
@@ -29,13 +27,14 @@ PYTHON_LIB_NAME="$(basename "${PYTHON_LIB}" | sed -E 's/^lib(.*)\.(so|dylib|a)$/
 # Ensure linker can find libraries
 export LIBRARY_PATH="${PREFIX}/lib:${PYTHON_LIBDIR}:${LIBRARY_PATH}"
 
-# Link into a shared library (.so/.dylib)
+# Link into a shared library (.so/.dylib), without libpython: the interpreter
+# provides the Python symbols, and Python 3.15 ships no libpython
 if [[ "$(uname)" == "Darwin" ]]; then
   "${CXX}" -dynamiclib -o hpb.so hpbmodule.o reg_tet.o \
-    -L"${PYTHON_LIBDIR}" -l"${PYTHON_LIB_NAME}" -lgfortran -undefined dynamic_lookup
+    -lgfortran -undefined dynamic_lookup
 else
   "${CXX}" -shared -Wl,-soname,hpb.so -o hpb.so hpbmodule.o reg_tet.o \
-    -L"${PYTHON_LIBDIR}" -l"${PYTHON_LIB_NAME}" -lgfortran
+    -lgfortran
 fi
 
 # Move the shared library back into the package directory

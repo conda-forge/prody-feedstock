@@ -1,0 +1,15 @@
+--- a/setup.py
++++ b/setup.py
+@@ -135,9 +135,9 @@
+ # extra arguments for compiling C++ extensions on MacOSX
+ if platform.system() == 'Darwin':
+     os_ver = platform.mac_ver()[0]
+-    os.environ['MACOSX_DEPLOYMENT_TARGET'] = os_ver
+-    os.environ['CC'] = 'clang'
+-    os.environ['CXX'] = 'clang++'
++    os.environ.setdefault('MACOSX_DEPLOYMENT_TARGET', os_ver)
++    os.environ.setdefault('CC', 'clang')
++    os.environ.setdefault('CXX', 'clang++')
+     #extra_compile_args.append('-stdlib=libc++')
+ 
+ CONTRIBUTED = [
